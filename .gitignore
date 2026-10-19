@@ -12,6 +12,7 @@
 /emacs/projects.eld
 /emacs/projects
 /emacs/recentf.eld
+/emacs/recentf
 /emacs/tree-sitter/
 /emacs/user-lisp/**/*.elc
 /emacs/user-lisp/.user-lisp-autoloads.el
