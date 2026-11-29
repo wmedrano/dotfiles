@@ -280,11 +280,11 @@
   (aw-dispatch-always t)
   :custom-face
   (aw-leading-char-face
-   ((t (:foreground "#ff3030"
+   ((t (:foreground "#ff5555"
         :background "#151515"
-        :height 6.0
+        :height 8.0
         :weight ultra-bold
-        :family "JetBrains Mono"
+        :family "Iosevka Term Extended"
         :box (:line-width 3 :color "white")))))
   :bind (("M-o" . ace-window)
          ("C-c w" . ace-window)))
