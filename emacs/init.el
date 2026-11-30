@@ -535,6 +535,9 @@ unindented namespace bodies."
 (use-package toml-ts-mode
   :mode "\\.toml\\'")
 
+(use-package js
+  :mode ("\\.json5\\'" . js-json-mode))
+
 (use-package cargo-minor-mode
   :load-path "user-lisp"
   :hook ((rust-ts-mode . cargo-minor-mode-maybe-enable)
