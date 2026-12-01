@@ -167,7 +167,7 @@
     (evil-set-initial-state 'jj-log-mode 'emacs)
     (evil-set-initial-state 'jj-diff-mode 'motion)
     (evil-set-initial-state 'xref--xref-buffer-mode 'emacs)
-    (evil-set-initial-state 'godot-mode 'emacs)
+    (evil-set-initial-state 'godot-mode 'motion)
     (evil-mode 1)))
 
 (use-package vundo
