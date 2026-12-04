@@ -533,6 +533,9 @@ Signal a `user-error' if the command fails."
   "Return the lines of `jj diff --stat' for CHANGE-ID."
   (split-string (jj--output "diff" "--stat" "-r" change-id) "\n" t))
 
+(defvar jj-describe-setup-hook nil
+  "Normal hook run after `jj-describe' populates the description buffer.")
+
 (defvar-local jj-describe--revision nil
   "Change id of the revision described in the current `jj-describe-mode' buffer.")
 
@@ -549,6 +552,7 @@ Signal a `user-error' if the command fails."
 Lines starting with \"JJ:\" are removed when committing.
 
 \\{jj-describe-mode-map}"
+  (setq-local fill-column 72)
   (setq-local header-line-format
               (substitute-command-keys
                "\\<jj-describe-mode-map>\\[jj-describe-commit]: commit, \\[jj-describe-abort]: abort")))
@@ -585,7 +589,8 @@ The description opens in a `jj-describe-mode' buffer; commit it with
       (insert description "\n\n")
       (jj-describe--insert-trailer change-id)
       (set-buffer-modified-p nil)
-      (goto-char (point-min)))
+      (goto-char (point-min))
+      (run-hooks 'jj-describe-setup-hook))
     (pop-to-buffer buffer)))
 
 (defun jj-describe--message ()
@@ -595,6 +600,10 @@ The description opens in a `jj-describe-mode' buffer; commit it with
                    "^JJ:.*\n?" ""
                    (buffer-substring-no-properties (point-min) (point-max))))))
     (if (string-empty-p message) "" (concat message "\n"))))
+
+(defun jj-describe-empty-p ()
+  "Return non-nil if the current `jj-describe-mode' buffer has no description."
+  (string-empty-p (jj-describe--message)))
 
 (defun jj-describe-commit ()
   "Set the description of the revision to the contents of this buffer.

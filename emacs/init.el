@@ -143,10 +143,19 @@
     :ensure t
     :defines (evil-motion-state-map evil-normal-state-map
               evil-visual-state-map evil-operator-state-map
-              evil-inner-text-objects-map)
+              evil-inner-text-objects-map
+              evil-default-state evil-local-mode)
     :functions (evil-next-line evil-previous-line evil-forward-char
                 evil-forward-word-end evil-insert evil-mode
-                evil-set-initial-state)
+                evil-set-initial-state evil-change-state
+                jj-describe-empty-p)
+    :preface
+    (defun evil-jj-describe-setup ()
+      "Start `jj-describe' in insert state when the description is empty."
+      (let ((state (if (jj-describe-empty-p) 'insert 'normal)))
+        (setq-local evil-default-state state)
+        (when (bound-and-true-p evil-local-mode)
+          (evil-change-state state))))
     :config
     ;; Colemak: h n e i move left, down, up, and right.
     (keymap-set evil-motion-state-map "j" (keymap-lookup evil-motion-state-map "n"))
@@ -174,6 +183,7 @@
     (evil-set-initial-state 'jj-diff-mode 'motion)
     (evil-set-initial-state 'xref--xref-buffer-mode 'emacs)
     (evil-set-initial-state 'godot-mode 'motion)
+    (add-hook 'jj-describe-setup-hook #'evil-jj-describe-setup)
     (evil-mode 1)))
 
 (use-package vundo
@@ -218,6 +228,7 @@
   (display-line-numbers-width 3)
   :hook ((diff-mode . display-line-numbers-off)
          (jj-log-mode . display-line-numbers-off)
+         (jj-describe-mode . display-line-numbers-off)
          (help-mode . display-line-numbers-off)
          (agent-shell-mode . display-line-numbers-off)
          (agent-shell-viewport-edit-mode . display-line-numbers-off)
