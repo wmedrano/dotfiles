@@ -233,7 +233,8 @@ of it and offer to push.  With prefix ARG, ask for the remote."
                                         "--allow-backwards" "-r")))
       ;; The bookmark is set; a failed or empty push preview is not an error.
       (condition-case err
-          (jj--git-push (list "-b" name) (jj--git-push-read-remote arg))
+          (jj--git-push (list "-b" name)
+                        (if arg (jj--git-read-remote) jj-git-push-remote))
         (user-error (message "%s" (error-message-string err)))))))
 
 (defun jj--git-remote-names ()
@@ -246,13 +247,9 @@ of it and offer to push.  With prefix ARG, ask for the remote."
         (mapcar (lambda (line) (car (split-string line)))
                 (split-string (buffer-string) "\n" t))))))
 
-(defun jj--git-push-read-remote (prompt-p)
-  "Return the remote to push to.
-
-If PROMPT-P is non-nil, ask for one; otherwise use `jj-git-push-remote'."
-  (if prompt-p
-      (completing-read "Remote: " (jj--git-remote-names) nil t)
-    jj-git-push-remote))
+(defun jj--git-read-remote ()
+  "Prompt for a Git remote name."
+  (completing-read "Remote: " (jj--git-remote-names) nil t))
 
 (defun jj--git-push-preview (args)
   "Return the summary of `jj ARGS --dry-run'.
@@ -310,17 +307,18 @@ offer to fetch and retry the push."
                        (message "%s" output)
                        (display-buffer (current-buffer))))))
    (t
-    (message "%s" output)
+    (message "JJ git fetch: %s" output)
     (display-buffer (current-buffer)))))
 
 ;;;###autoload
-(defun jj-git-push (&optional arg)
+(defun jj-git-push (&optional remote)
   "Push with `jj git push', using jj's default set of bookmarks.
 
-Preview the push and ask for confirmation first.  With prefix ARG, ask
+Preview the push and ask for confirmation first.  REMOTE defaults to
+`jj-git-push-remote'.  Interactively, with a prefix argument, prompt
 for the remote."
-  (interactive "P")
-  (jj--git-push nil (jj--git-push-read-remote arg)))
+  (interactive (list (when current-prefix-arg (jj--git-read-remote))))
+  (jj--git-push nil (or remote jj-git-push-remote)))
 
 (defvar-local jj-diff--revision nil
   "Change id of the revision rendered in the current `jj-diff-mode' buffer.")
