@@ -119,6 +119,24 @@
   :custom
   (isearch-allow-scroll t))
 
+(defvar space-map
+  (let ((map (define-keymap
+               "SPC" 'project-find-file
+               "b" 'consult-buffer
+               "j" 'jj
+               "w" 'ace-window
+               "s l" 'consult-line
+               "s r" 'consult-ripgrep
+               "s R" 'rg)))
+    ;; Look up each prefix in the current buffer to include mode-specific keys.
+    (dolist (binding '(("a" . "C-c a") ("e" . "C-c e") ("p" . "C-x p")))
+      (let ((source (kbd (cdr binding))))
+        (keymap-set map (car binding)
+                    (list 'menu-item "" nil :filter
+                          (lambda (_binding) (key-binding source))))))
+    map)
+  "Leader keymap bound to SPC in motion, special, and dired modes.")
+
 ;; `evil-1.15.0/evil.el' ships without a `lexical-binding' cookie.
 (let ((warning-inhibit-types '((files missing-lexbind-cookie))))
   (use-package evil
@@ -138,22 +156,8 @@
     (keymap-set evil-motion-state-map "k" #'evil-forward-word-end)
     (define-key evil-motion-state-map (kbd "gx") #'xref-find-references)
     (define-key evil-normal-state-map (kbd "gx") #'xref-find-references)
-    (let ((space-map (define-keymap
-                       "SPC" 'project-find-file
-                       "b" 'consult-buffer
-                       "j" 'jj
-                       "w" 'ace-window
-                       "s l" 'consult-line
-                       "s r" 'consult-ripgrep
-                       "s R" 'rg)))
-      ;; Look up each prefix in the current buffer to include mode-specific keys.
-      (dolist (binding '(("a" . "C-c a") ("e" . "C-c e") ("p" . "C-x p")))
-        (let ((source (kbd (cdr binding))))
-          (keymap-set space-map (car binding)
-                      (list 'menu-item "" nil :filter
-                            (lambda (_binding) (key-binding source))))))
-      (keymap-set evil-motion-state-map "SPC" space-map)
-      (keymap-set special-mode-map "SPC" space-map))
+    (keymap-set evil-motion-state-map "SPC" space-map)
+    (keymap-set special-mode-map "SPC" space-map)
     ;; Move insert and inner text objects off i so it can move in every state.
     (keymap-unset evil-normal-state-map "i")
     (keymap-set evil-normal-state-map "s" #'evil-insert)
@@ -373,6 +377,12 @@
 (use-package file-extra
   :load-path "user-lisp"
   :commands (copy-filename copy-filename-absolute))
+
+(use-package dired
+  :defer t
+  :defines (dired-mode-map)
+  :config
+  (keymap-set dired-mode-map "SPC" space-map))
 
 (use-package monorepo
   :load-path "user-lisp"
