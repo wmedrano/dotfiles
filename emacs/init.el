@@ -151,7 +151,8 @@
           (keymap-set space-map (car binding)
                       (list 'menu-item "" nil :filter
                             (lambda (_binding) (key-binding source))))))
-      (keymap-set evil-motion-state-map "SPC" space-map))
+      (keymap-set evil-motion-state-map "SPC" space-map)
+      (keymap-set special-mode-map "SPC" space-map))
     ;; Move insert and inner text objects off i so it can move in every state.
     (keymap-unset evil-normal-state-map "i")
     (keymap-set evil-normal-state-map "s" #'evil-insert)
