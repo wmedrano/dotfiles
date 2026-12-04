@@ -132,6 +132,10 @@ Each revision block gets a `jj--revision' overlay property holding a
 (defvar jj--last-output ""
   "Output of the most recent `jj--run' invocation.")
 
+(defvar jj-after-run-hook nil
+  "Normal hook run after a synchronous `jj' command succeeds.
+Functions are called with `default-directory' set to the repository root.")
+
 (defun jj--run (&rest args)
   "Run `jj' with ARGS and return whether it succeeded.
 
@@ -148,6 +152,8 @@ The output is also saved in `jj--last-output'."
           (message "%s" output))
         (when (eql 0 status)
           (jj-log)
+          (let ((default-directory (file-name-as-directory root)))
+            (run-hooks 'jj-after-run-hook))
           t)))))
 
 (defun jj--run-on-change-id (change-id &rest args)

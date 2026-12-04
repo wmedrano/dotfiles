@@ -25,7 +25,7 @@
                 diff-hl doom-modeline dracula-theme eglot evil gdscript-mode
                 gdshader-mode marginalia markdown-ts-mode nerd-icons
                 nerd-icons-completion orderless posframe rg rust-mode ttx-mode
-                vertico vundo wgsl-mode))
+                vc-jj vertico vundo wgsl-mode))
  '(safe-local-variable-values
    '((compilation-scroll-output . first-error) (vc-handled-backends))))
 (custom-set-faces
@@ -399,11 +399,50 @@
   :bind
   (("C-c j" . jj)))
 
+(use-package vc-jj
+  :ensure t
+  :defer t
+  :init
+  (setq vc-handled-backends
+        (cons 'JJ (remq 'JJ vc-handled-backends))))
+
 (use-package diff-hl
   :ensure t
-  :hook (dired-mode . diff-hl-dired-mode)
-  :defines (diff-hl-mode-map)
+  :hook ((dired-mode . diff-hl-dired-mode)
+         (jj-after-run . diff-hl-jj-post-refresh))
+  :defines (diff-hl-mode-map diff-hl-disable-on-remote diff-hl-dired-mode)
   :commands (global-diff-hl-mode diff-hl-flydiff-mode diff-hl-show-hunk)
+  :functions (diff-hl--buffer-file-name diff-hl-update diff-hl-dired-update)
+  :preface
+  (defun diff-hl-jj-post-refresh ()
+    "Refresh `diff-hl' indicators in buffers inside `default-directory'."
+    (when (featurep 'diff-hl)
+      (unless (and diff-hl-disable-on-remote
+                   (file-remote-p default-directory))
+        (let ((root default-directory)
+              (remote (file-remote-p default-directory)))
+          (dolist (buf (buffer-list))
+            (let ((file (diff-hl--buffer-file-name buf)))
+              (cond
+               ((and (buffer-local-value 'diff-hl-mode buf)
+                     file
+                     (equal (file-remote-p file) remote)
+                     (file-in-directory-p file root)
+                     (file-exists-p file))
+                (with-current-buffer buf
+                  (when-let* ((backend (vc-backend file)))
+                    (vc-state-refresh file backend)
+                    (vc-file-setprop file 'vc-working-revision nil)
+                    (diff-hl-update))))
+               ((and (boundp 'diff-hl-dired-mode)
+                     (fboundp 'diff-hl-dired-update)
+                     (buffer-local-value 'diff-hl-dired-mode buf)
+                     (let ((dir (buffer-local-value 'default-directory buf)))
+                       (and dir
+                            (equal (file-remote-p dir) remote)
+                            (file-in-directory-p dir root))))
+                (with-current-buffer buf
+                  (diff-hl-dired-update))))))))))
   :init
   (global-diff-hl-mode)
   (diff-hl-flydiff-mode)
