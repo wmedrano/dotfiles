@@ -21,11 +21,11 @@
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
    '(ace-window agent-shell agent-shell-attention agent-shell-consult
-                auto-highlight-symbol company consult consult-agent-shell corfu
-                diff-hl doom-modeline dracula-theme eglot evil gdscript-mode
-                gdshader-mode marginalia markdown-ts-mode nerd-icons
-                nerd-icons-completion orderless posframe rg rust-mode ttx-mode
-                vc-jj vertico vundo wgsl-mode))
+                auto-highlight-symbol clang-format company consult
+                consult-agent-shell corfu diff-hl doom-modeline dracula-theme
+                eglot evil gdscript-mode gdshader-mode marginalia
+                markdown-ts-mode nerd-icons nerd-icons-completion orderless
+                posframe rg rust-mode ttx-mode vc-jj vertico vundo wgsl-mode))
  '(safe-local-variable-values
    '((compilation-scroll-output . first-error) (vc-handled-backends))))
 (custom-set-faces
@@ -595,6 +595,10 @@ unindented namespace bodies."
   (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode))
   (add-to-list 'major-mode-remap-alist '(c-or-c++-mode . c-or-c++-ts-mode))
   :hook ((c-ts-mode c++-ts-mode) . eglot-ensure))
+
+(use-package clang-format
+  :ensure t
+  :defer t)
 
 (use-package toml-ts-mode
   :mode "\\.toml\\'")
