@@ -139,7 +139,8 @@
     (define-key evil-motion-state-map (kbd "gx") #'xref-find-references)
     (define-key evil-normal-state-map (kbd "gx") #'xref-find-references)
     (let ((space-map (define-keymap
-                       "SPC" 'consult-buffer
+                       "SPC" 'project-find-file
+                       "b" 'consult-buffer
                        "j" 'jj
                        "w" 'ace-window
                        "s l" 'consult-line
