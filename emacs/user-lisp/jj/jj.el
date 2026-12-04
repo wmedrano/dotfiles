@@ -55,6 +55,11 @@
   :type '(choice (const :tag "jj default" nil) string)
   :group 'jj)
 
+(defcustom jj-git-fetch-remote nil
+  "Remote that `jj git fetch' fetches from, or nil to use jj's default."
+  :type '(choice (const :tag "jj default" nil) string)
+  :group 'jj)
+
 (defconst jj--revision-fields
   '((:change-id              . "json(change_id)")
     (:description            . "json(description.first_line())")
@@ -296,19 +301,38 @@ offer to fetch and retry the push."
     (jj--refresh-log default-directory))
    ((and (string-match-p "jj git fetch" output)
          (y-or-n-p (format "%s\nFetch and retry? " output)))
-    (message "Fetching...")
-    (jj--run-async (append '("git" "fetch")
-                           (when remote (list "--remote" remote)))
-                   (lambda (status output)
-                     (if (eql 0 status)
-                         (progn
-                           (jj--refresh-log default-directory)
-                           (jj--git-push selector-args remote))
-                       (message "%s" output)
-                       (display-buffer (current-buffer))))))
+    (jj--git-fetch remote (lambda () (jj--git-push selector-args remote))))
    (t
     (message "JJ git fetch: %s" output)
     (display-buffer (current-buffer)))))
+
+(defun jj--git-fetch (remote &optional on-success)
+  "Run `jj git fetch' asynchronously from REMOTE.
+
+REMOTE nil means jj's default.  On success, refresh the log and call
+ON-SUCCESS with no arguments if non-nil."
+  (message "JJ Fetching...")
+  (jj--run-async (append '("git" "fetch")
+                         (when remote (list "--remote" remote)))
+                 (lambda (status output)
+                   (if (eql 0 status)
+                       (progn
+                         (unless (string-empty-p output)
+                           (message "%s" output))
+                         (jj--refresh-log default-directory)
+                         (when on-success
+                           (funcall on-success)))
+                     (message "%s" output)
+                     (display-buffer (current-buffer))))))
+
+;;;###autoload
+(defun jj-git-fetch (&optional remote)
+  "Fetch from a Git remote with `jj git fetch'.
+
+REMOTE defaults to `jj-git-fetch-remote'.  Interactively, with a
+prefix argument, prompt for the remote."
+  (interactive (list (when current-prefix-arg (jj--git-read-remote))))
+  (jj--git-fetch (or remote jj-git-fetch-remote)))
 
 ;;;###autoload
 (defun jj-git-push (&optional remote)
@@ -605,6 +629,7 @@ On success, kill the buffer."
     (define-key map (kbd "N") #'jj-new)
     (define-key map (kbd "n") #'jj-log-next-revision)
     (define-key map (kbd "p") #'jj-log-prev-revision)
+    (define-key map (kbd "F") #'jj-git-fetch)
     (define-key map (kbd "P") #'jj-git-push)
     map)
   "Keymap for `jj-log-mode'.")
