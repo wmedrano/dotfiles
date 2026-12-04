@@ -395,7 +395,7 @@
 
 (use-package jj
   :load-path "user-lisp/jj"
-  :commands (jj jj-log)
+  :commands (jj jj-log jj-abandon)
   :bind
   (("C-c j" . jj)))
 

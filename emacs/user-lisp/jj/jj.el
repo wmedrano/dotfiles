@@ -214,6 +214,22 @@ Signal a `user-error' if a process is already running in
   (interactive)
   (jj--run-on-revision "new" "-r"))
 
+;;;###autoload
+(defun jj-abandon ()
+  "Abandon the revision at point with `jj abandon'.
+
+Ask for confirmation before abandoning."
+  (interactive)
+  (let* ((revision (or (jj--revision-at-point)
+                       (user-error "No revision at point")))
+         (change-id (jj--revision-change-id revision))
+         (description (jj--revision-description revision))
+         (prompt (if (and description (not (string-empty-p description)))
+                     (format "Abandon %s (%s)? " change-id description)
+                   (format "Abandon %s? " change-id))))
+    (when (yes-or-no-p prompt)
+      (jj--run-on-change-id change-id "abandon"))))
+
 (defun jj--bookmark-names ()
   "Return the names of the existing bookmarks in the repository."
   (let ((root (or (jj--root)
@@ -635,6 +651,7 @@ On success, kill the buffer."
     (define-key map (kbd "D") #'jj-diff-from)
     (define-key map (kbd "m") #'jj-describe)
     (define-key map (kbd "N") #'jj-new)
+    (define-key map (kbd "k") #'jj-abandon)
     (define-key map (kbd "n") #'jj-log-next-revision)
     (define-key map (kbd "p") #'jj-log-prev-revision)
     (define-key map (kbd "F") #'jj-git-fetch)
