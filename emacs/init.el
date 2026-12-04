@@ -237,6 +237,8 @@
 ;;; ----------------------------------------------------------------------------
 
 (use-package window
+  :custom
+  (split-width-threshold 220)
   :init
   (add-to-list 'display-buffer-alist
                '((derived-mode . (compilation-mode
