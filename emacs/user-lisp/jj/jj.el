@@ -88,12 +88,13 @@ placed before ARGS, so ARGS can override them."
 
 DIRECTORY defaults to `default-directory'.  Return nil when not inside a
 Jujutsu repository or when the `jj' executable is unavailable."
-  (with-temp-buffer
-    (when (and (executable-find jj-executable)
-               (eql 0 (jj--call (or directory default-directory)
-                                (list t nil) "root")))
-      (let ((root (string-trim (buffer-string))))
-        (unless (string-empty-p root) root)))))
+  (let ((default-directory (file-name-as-directory
+                            (or directory default-directory))))
+    (with-temp-buffer
+      (when (and (executable-find jj-executable t)
+                 (eql 0 (jj--call default-directory (list t nil) "root")))
+        (let ((root (string-trim (buffer-string))))
+          (unless (string-empty-p root) root))))))
 
 (defun jj--log-template ()
   "Return the jj template used to render and annotate the log."
@@ -160,7 +161,14 @@ See `jj--run'."
 
 Output goes to `jj-process-buffer-name'.  When the process exits, call
 CALLBACK with its exit status and its trimmed output, with the process
-buffer current and `default-directory' set to the repository root."
+buffer current and `default-directory' set to the repository root.
+Signal a `user-error' if a process is already running in
+`jj-process-buffer-name'."
+  (when-let* ((existing (get-buffer jj-process-buffer-name))
+              (proc (get-buffer-process existing)))
+    (when (process-live-p proc)
+      (user-error "A jj command is already running in %s"
+                  (buffer-name existing))))
   (let* ((root (file-name-as-directory
                 (or (jj--root)
                     (user-error "Not inside a Jujutsu repository"))))
@@ -303,7 +311,7 @@ offer to fetch and retry the push."
          (y-or-n-p (format "%s\nFetch and retry? " output)))
     (jj--git-fetch remote (lambda () (jj--git-push selector-args remote))))
    (t
-    (message "JJ git fetch: %s" output)
+    (message "JJ git push: %s" output)
     (display-buffer (current-buffer)))))
 
 (defun jj--git-fetch (remote &optional on-success)
@@ -651,7 +659,7 @@ so it works from any buffer inside the repository.  The result is shown
 in `jj-log-buffer-name' using `jj-log-mode', with a `jj--revision'
 overlay on each revision block."
   (interactive)
-  (unless (executable-find jj-executable)
+  (unless (executable-find jj-executable t)
     (user-error "The `%s' executable was not found" jj-executable))
   (let* ((root (or (jj--root)
                    (user-error "Not inside a Jujutsu repository")))
