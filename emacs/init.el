@@ -127,7 +127,8 @@
                "w" 'ace-window
                "s l" 'consult-line
                "s r" 'consult-ripgrep
-               "s R" 'rg)))
+               "s R" 'rg
+               "s o" 'occur)))
     ;; Look up each prefix in the current buffer to include mode-specific keys.
     (dolist (binding '(("a" . "C-c a") ("e" . "C-c e") ("p" . "C-x p")))
       (let ((source (kbd (cdr binding))))
@@ -135,7 +136,7 @@
                     (list 'menu-item "" nil :filter
                           (lambda (_binding) (key-binding source))))))
     map)
-  "Leader keymap bound to SPC in motion, special, and dired modes.")
+  "Leader keymap bound to SPC in motion, special, and Dired modes.")
 
 ;; `evil-1.15.0/evil.el' ships without a `lexical-binding' cookie.
 (let ((warning-inhibit-types '((files missing-lexbind-cookie))))
