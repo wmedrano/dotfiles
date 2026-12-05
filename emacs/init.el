@@ -540,8 +540,16 @@
 
 (use-package gdscript-mode
   :ensure t
+  :defines (gdscript-mode-map)
   :hook ((gdscript-mode . eglot-ensure))
   :bind (:map gdscript-mode-map
+              ("C-c C-e" . gdscript-godot-run-project-debug)
+              ("C-c C-h" . gdscript-docs-browse-symbol-at-point)))
+
+(use-package gdshader-mode
+  :ensure t
+  :defines (gdshader-mode-map)
+  :bind (:map gdshader-mode-map
               ("C-c C-e" . gdscript-godot-run-project-debug)
               ("C-c C-h" . gdscript-docs-browse-symbol-at-point)))
 
