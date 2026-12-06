@@ -698,9 +698,12 @@ unindented namespace bodies."
   :ensure t
   :custom
   (agent-shell-agent-configs
-   '(agent-shell-agy-hydrogen-config
+   '(agent-shell-antigravity-make-agent-config
      agent-shell-opencode-make-agent-config
      agent-shell-openai-make-codex-config))
+  (agent-shell-antigravity-default-config-options
+   '(("model" . "gemini-4-hydrogen")
+     ("thought_level" . "medium")))
   (agent-shell-display-action
    '((display-buffer-reuse-window
       display-buffer-reuse-mode-window
@@ -733,17 +736,7 @@ unindented namespace bodies."
   :bind
   (:map agent-shell-mode-map
    ("<remap> <kill-ring-save>" . agent-shell-copy-as-markdown)
-   ("C-c !" . agent-shell-insert-shell-command-output))
-  :config
-  (defun agent-shell-agy-hydrogen-config ()
-    "Antigravity agent config defaulting to Gemini 4 Hydrogen, medium thinking.
-Option ids are those advertised by `agy acp' (see
-`agent-shell-make-agent-config')."
-    (let ((config (agent-shell-antigravity-make-agent-config)))
-      (setf (alist-get :default-config-options config)
-            (lambda () '(("model" . "gemini-4-hydrogen")
-                         ("thought_level" . "medium"))))
-      config)))
+   ("C-c !" . agent-shell-insert-shell-command-output)))
 
 (use-package agent-shell-consult
   :ensure t
