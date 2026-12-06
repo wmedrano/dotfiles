@@ -546,6 +546,10 @@
               ("C-c C-e" . gdscript-godot-run-project-debug)
               ("C-c C-h" . gdscript-docs-browse-symbol-at-point)))
 
+(use-package gdtoolkit
+  :load-path "user-lisp"
+  :after gdscript-mode)
+
 (use-package gdshader-mode
   :ensure t
   :defines (gdshader-mode-map)
