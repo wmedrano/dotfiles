@@ -16,6 +16,12 @@ case ":$PATH:" in
     *) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
 
+# Add ~/.cargo/bin to PATH
+case ":$PATH:" in
+    *":$HOME/.cargo/bin:"*) ;;
+    *) export PATH="$HOME/.cargo/bin:$PATH" ;;
+esac
+
 # Add depot_tools to PATH when installed
 if [[ -d "/home/wmedrano/src/chromium/src/third_party/depot_tools" ]]; then
     case ":$PATH:" in
