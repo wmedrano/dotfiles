@@ -25,6 +25,10 @@ if [[ -d "/home/wmedrano/src/chromium/src/third_party/depot_tools" ]]; then
 fi
 alias open='xdg-open'
 
+# Work around agy redraw glitches caused by its cursor-optimization escape
+# sequences. Mirrors wezterm.lua so it also applies over ssh.
+export AGY_CLI_DISABLE_ESCAPE_SEQUENCE_OPTIMIZATIONS=1
+
 cd-tmp() {
     local dir
     dir="$(mktemp -d /tmp/tmp.XXXXXX)" && cd -- "$dir"
