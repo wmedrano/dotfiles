@@ -25,22 +25,11 @@ link "$repo/wezterm" "$HOME/.config/wezterm"
 link "$repo/bash/bashrc" "$HOME/.bashrc"
 link "$repo/git/ignore" "$HOME/.config/git/ignore"
 
-install_dumile_ca() {
-    local crt="$repo/certs/dumile-local-root.crt"
-    if openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt "$crt" >/dev/null 2>&1; then
-        echo "ok: dumile.local CA trusted"
-    else
-        sudo trust anchor "$crt"
-        echo "installed: dumile.local CA"
-    fi
-}
-
 domain="${DOMAIN:-$(hostname -d 2>/dev/null || true)}"
 host="${HOSTNAME:-$(hostname 2>/dev/null || true)}"
 if [[ "${domain,,}" == *.com || "${host,,}" == *.com ]]; then
-    echo "skip: .pi and certificate setup (*.com host)"
+    echo "skip: .pi setup (*.com host)"
 else
     link "$repo/pi" "$HOME/.pi"
     link "$repo/environment.d/node-extra-ca.conf" "$HOME/.config/environment.d/node-extra-ca.conf"
-    install_dumile_ca
 fi
