@@ -699,62 +699,30 @@ overlay on each revision block."
     (jj-log--fill root buffer)
     (pop-to-buffer buffer)))
 
-(defun jj-log--capture-position ()
-  "Return the current position in this `jj-log-mode' buffer as a plist.
+(defun jj-log--goto-working-copy ()
+  "Move point to the current working-copy revision, or `point-min'.
 
-The plist holds the change id of the revision at point, the numeric
-position of point, and the window start of each window showing the
-current buffer.  See `jj-log--restore-position'."
-  (list :change-id (when-let* ((overlay (jj--revision-overlay-at-point)))
-                     (jj--revision-change-id
-                      (overlay-get overlay 'jj--revision)))
-        :point (point)
-        :windows (mapcar (lambda (window)
-                           (cons window (window-start window)))
-                         (get-buffer-window-list nil nil 0))))
-
-(defun jj-log--restore-position (position)
-  "Restore the position in this `jj-log-mode' buffer from POSITION.
-
-POSITION is a plist captured by `jj-log--capture-position' before the
-buffer was re-rendered.  Point goes to the revision with the same change
-id as before, falling back to the previous numeric position when that
-revision is gone, and to `point-min' for a fresh buffer.  Windows that
-showed the buffer keep their point and, when the revision is gone, their
-start."
-  (let ((overlay
-         (when-let* ((change-id (plist-get position :change-id)))
-           (cl-find-if (lambda (overlay)
-                         (string= change-id
-                                  (jj--revision-change-id
-                                   (overlay-get overlay 'jj--revision))))
-                       (jj--revision-overlays)))))
-    (cond
-     (overlay (goto-char (overlay-start overlay)))
-     ((plist-get position :point)
-      (goto-char (min (plist-get position :point) (point-max))))
-     (t (goto-char (point-min))))
-    (dolist (pair (plist-get position :windows))
-      (when-let* ((window (car pair)))
-        (when (window-live-p window)
-          (set-window-point window (point))
-          (if overlay
-              ;; Keep the saved scroll unless the revision left the view.
-              (unless (and (>= (point) (window-start window))
-                           (< (point) (window-end window t)))
-                (with-selected-window window (recenter)))
-            (when (and (>= (cdr pair) (point-min))
-                       (<= (cdr pair) (point-max)))
-              (set-window-start window (cdr pair)))))))))
+Also update point in any live windows displaying the current buffer."
+  (let ((overlay (cl-find-if
+                  (lambda (overlay)
+                    (jj--revision-current-working-copy-p
+                     (overlay-get overlay 'jj--revision)))
+                  (jj--revision-overlays))))
+    (goto-char (if overlay (overlay-start overlay) (point-min)))
+    (dolist (window (get-buffer-window-list nil nil 0))
+      (when (window-live-p window)
+        (set-window-point window (point))
+        (unless (and (>= (point) (window-start window))
+                     (< (point) (window-end window t)))
+          (with-selected-window window (recenter)))))))
 
 (defun jj-log--fill (root buffer)
   "Render `jj log' for the repository at ROOT into BUFFER.
 
-When BUFFER already showed revisions, point is restored to the same
-revision; see `jj-log--capture-position'."
+Point is moved to the current working-copy revision, or `point-min' if
+it is not present."
   (with-current-buffer buffer
-    (let ((inhibit-read-only t)
-          (position (jj-log--capture-position)))
+    (let ((inhibit-read-only t))
       (erase-buffer)
       ;; `erase-buffer' leaves the old revision overlays behind as empty
       ;; overlays at the start of the buffer; get rid of them so they do not
@@ -770,7 +738,7 @@ revision; see `jj-log--capture-position'."
         (if (eql 0 status)
             (progn
               (jj--log-finalize)
-              (jj-log--restore-position position))
+              (jj-log--goto-working-copy))
           (message "jj log exited with status %s" status)
           (goto-char (point-min)))))))
 
