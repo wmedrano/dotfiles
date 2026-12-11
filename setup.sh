@@ -32,5 +32,4 @@ if [[ "${domain,,}" == *.com || "${host,,}" == *.com ]]; then
     echo "skip: .pi setup (*.com host)"
 else
     link "$repo/pi" "$HOME/.pi"
-    link "$repo/environment.d/node-extra-ca.conf" "$HOME/.config/environment.d/node-extra-ca.conf"
 fi
