@@ -24,6 +24,7 @@ link "$repo/emacs" "$HOME/.emacs.d"
 link "$repo/wezterm" "$HOME/.config/wezterm"
 link "$repo/bash/bashrc" "$HOME/.bashrc"
 link "$repo/git/ignore" "$HOME/.config/git/ignore"
+link "$repo/gemini/skills" "$HOME/.gemini/config/skills"
 
 domain="${DOMAIN:-$(hostname -d 2>/dev/null || true)}"
 host="${HOSTNAME:-$(hostname 2>/dev/null || true)}"
