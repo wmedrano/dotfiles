@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Valley+Sans:ital,wght@0,100..900;1,100..900&display=swap" />
+
+  <!--
+    Optional CDN libraries — uncomment only what the explanation actually uses:
+
+    Highlight.js (syntax highlighting — automatically synced with light/dark theme):
+    <link id="hljs-light" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css" />
+    <link id="hljs-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark-dimmed.min.css" disabled />
+    <script defer src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/common.min.js" onload="hljs.highlightAll()"></script>
+
+    KaTeX (math rendering):
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body)"></script>
+
+    Mermaid.js (diagrams):
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: 'base',
+        themeVariables: isDark ? {
+          background: '#211e1b',
+          primaryColor: '#2b2723',
+          primaryTextColor: '#ece6dc',
+          primaryBorderColor: '#3a342e',
+          lineColor: '#a69d91',
+          secondaryColor: '#252220',
+          tertiaryColor: '#181614',
+          fontFamily: '"Valley Sans", system-ui, -apple-system, sans-serif'
+        } : {
+          background: '#f7f4ec',
+          primaryColor: '#f0ece1',
+          primaryTextColor: '#1c1917',
+          primaryBorderColor: '#ddd6c7',
+          lineColor: '#57534e',
+          secondaryColor: '#eef2f5',
+          tertiaryColor: '#fffff8',
+          fontFamily: '"Valley Sans", system-ui, -apple-system, sans-serif'
+        }
+      });
+    </script>
+  -->
+
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Warm Paper & Oxblood (Light) */
+      --bg: #fffff8;
+      --surface: #f7f4ec;
+      --surface-alt: #f0ece1;
+      --ink: #1c1917;
+      --ink-muted: #57534e;
+      --rule: #ddd6c7;
+      --accent: #8b2e2e;
+      --link: #26547c;
+      --link-underline: rgba(38, 84, 124, 0.35);
+
+      --font-body: "Valley Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-sans: "Valley Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --measure: 66ch;
+      --wide: 840px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        /* Warm Charcoal & Oxblood (Dark) */
+        --bg: #181614;
+        --surface: #211e1b;
+        --surface-alt: #2b2723;
+        --ink: #ece6dc;
+        --ink-muted: #a69d91;
+        --rule: #3a342e;
+        --accent: #d96b6b;
+        --link: #7eb0d5;
+        --link-underline: rgba(126, 176, 213, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #181614;
+      --surface: #211e1b;
+      --surface-alt: #2b2723;
+      --ink: #ece6dc;
+      --ink-muted: #a69d91;
+      --rule: #3a342e;
+      --accent: #d96b6b;
+      --link: #7eb0d5;
+      --link-underline: rgba(126, 176, 213, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 3rem 1.5rem 5rem;
+      font-family: var(--font-body);
+    }
+
+    main {
+      max-width: var(--wide);
+      margin: 0 auto;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 10;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .theme-toggle:hover {
+      color: var(--ink);
+      background: var(--surface-alt);
+    }
+
+    /* Centered editorial prose column */
+    header,
+    section > p,
+    section > ul,
+    section > ol,
+    section > blockquote,
+    section > h2,
+    section > h3,
+    section > h4,
+    hr,
+    .callout {
+      max-width: var(--measure);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .eyebrow {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-weight: 650;
+      font-size: 2.15rem;
+      line-height: 1.15;
+      margin: 0 0 0.65rem;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      font-size: 1.08rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    h2 {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 1.4rem;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin-top: 2.75rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.005em;
+      margin-top: 1.75rem;
+      margin-bottom: 0.5rem;
+      color: var(--ink);
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 1.1rem;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+      padding-left: 1.4rem;
+    }
+
+    li {
+      margin-bottom: 0.35rem;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-decoration-color: var(--link-underline);
+      text-underline-offset: 2px;
+    }
+
+    a:hover {
+      text-decoration-color: var(--link);
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--rule);
+      margin-top: 2.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Callouts & blockquotes */
+    blockquote {
+      margin-top: 1.5rem;
+      margin-bottom: 1.5rem;
+      padding: 0.1rem 0 0.1rem 1.25rem;
+      border-left: 2px solid var(--accent);
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .callout {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      padding: 0.95rem 1.2rem;
+      margin-top: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .callout-title {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 0.35rem;
+    }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      background: var(--surface);
+      padding: 0.12em 0.35em;
+      border-radius: 3px;
+    }
+
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      margin: 1.5rem auto;
+      max-width: var(--wide);
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: 0.8rem;
+    }
+
+    pre code.hljs {
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Figures & diagrams (symmetric breakout) */
+    figure {
+      margin: 2rem auto;
+      padding: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      max-width: var(--wide);
+    }
+
+    figure svg,
+    figure .mermaid {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    figcaption {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 0.9rem;
+      text-align: center;
+    }
+
+    /* Tufte-style tables: clean horizontal rules, no vertical gridlines */
+    table {
+      width: 100%;
+      max-width: var(--wide);
+      border-collapse: collapse;
+      margin: 1.75rem auto;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    thead th {
+      text-align: left;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      vertical-align: bottom;
+    }
+
+    tbody td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 2px solid var(--ink);
+    }
+
+    @media (max-width: 640px) {
+      html { font-size: 16px; }
+      body { padding: 1.75rem 1rem 3rem; }
+      h1 { font-size: 1.85rem; }
+      figure { padding: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark</button>
+  <main>
+    <header>
+      <p class="eyebrow">{{CATEGORY_OR_CONTEXT}}</p>
+      <h1>{{TITLE}}</h1>
+      <p class="subtitle">{{ONE_LINE_SUBTITLE}}</p>
+    </header>
+
+    <section>
+      <div class="callout">
+        <p class="callout-title">TL;DR</p>
+        <p>{{CONCISE_MENTAL_MODEL}}</p>
+      </div>
+    </section>
+
+    <!-- Adapt subsequent sections, diagrams, tables, and examples to the topic -->
+    <!-- Tip: In inline SVGs, use CSS variables (var(--bg), var(--surface-alt), var(--ink), var(--ink-muted), var(--rule), var(--accent)) so diagrams adapt automatically to light and dark mode. -->
+  </main>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const hljsLight = document.getElementById('hljs-light');
+      const hljsDark = document.getElementById('hljs-dark');
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function currentTheme() {
+        return root.dataset.theme || (mq.matches ? 'dark' : 'light');
+      }
+
+      function syncUI() {
+        const dark = currentTheme() === 'dark';
+        btn.textContent = dark ? 'Light' : 'Dark';
+        if (hljsLight && hljsDark) {
+          hljsLight.disabled = dark;
+          hljsDark.disabled = !dark;
+        }
+      }
+
+      btn.addEventListener('click', () => {
+        root.dataset.theme = currentTheme() === 'dark' ? 'light' : 'dark';
+        syncUI();
+      });
+
+      mq.addEventListener('change', () => {
+        if (!root.dataset.theme) syncUI();
+      });
+
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
