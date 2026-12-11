@@ -21,3 +21,4 @@
 /pi/agent/install/
 /pi/agent/models-store.json
 /pi/agent/sessions/
+!/gemini/GEMINI.md
