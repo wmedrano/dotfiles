@@ -712,7 +712,7 @@ unindented namespace bodies."
      agent-shell-opencode-make-agent-config
      agent-shell-openai-make-codex-config))
   (agent-shell-antigravity-default-config-options
-   '(("model" . "gemini-4-helium")
+   '(("model" . "gemini-helium")
      ("thought_level" . "medium")))
   (agent-shell-display-action
    '((display-buffer-reuse-window
