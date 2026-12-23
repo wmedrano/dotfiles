@@ -2,13 +2,11 @@
   "lastChangelogVersion": "1.5.0",
   "deviceId": "d508a2af-0f92-4b3f-89fe-97444f2d3801",
   "defaultProvider": "opencode-go",
-  "defaultModel": "deepseek-v4.1-flash",
+  "defaultModel": "deepseek-v4.1-flash-fast",
   "modelThinkingLevels": {
-    "opencode-go/deepseek-v4.1-flash": "medium",
-    "openai/gpt-6.1-sol": "high"
+    "opencode-go/deepseek-v4.1-flash-fast": "high"
   },
   "enabledModels": [
-    "opencode-go/deepseek-v4.1-flash",
-    "openai/gpt-6.1-sol"
+    "opencode-go/deepseek-v4.1-flash-fast"
   ]
 }
