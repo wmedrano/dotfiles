@@ -579,8 +579,15 @@
   :after rust-ts-mode)
 
 (use-package typescript-ts-mode
+  :defines (evil-shift-width)
+  :preface
+  (defun typescript-ts-indent-setup ()
+    "Use 2-space indentation for Eglot formatting and Evil shifting."
+    (setq-local tab-width 2
+                evil-shift-width 2))
   :mode "\\.ts\\'"
-  :hook (typescript-ts-mode . eglot-ensure))
+  :hook ((typescript-ts-mode . eglot-ensure)
+         (typescript-ts-base-mode . typescript-ts-indent-setup)))
 
 (use-package c-ts-mode
   :preface
